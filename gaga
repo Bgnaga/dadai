@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Fashion Editor</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        /* Custom styles for image display */
+        #result-image {
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <div class="container mx-auto p-4">
+        <h1 class="text-3xl font-bold mb-4 text-center">AI Fashion Editor</h1>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white p-4 rounded-lg shadow-md">
+                <h2 class="text-xl font-semibold mb-2">Unggah Foto</h2>
+                <input type="file" id="image-upload" accept="image/*" class="w-full border p-2 rounded-md">
+                <p class="text-gray-600 mt-1">Pilih foto Anda yang ingin diedit.</p>
+            </div>
+            
+            <div class="bg-white p-4 rounded-lg shadow-md">
+                <h2 class="text-xl font-semibold mb-2">Prompt Gaya Baju</h2>
+                <textarea id="style-prompt" class="w-full border p-2 rounded-md h-32" placeholder="Tuliskan jenis baju yang ingin Anda pakai..."></textarea>
+                <p class="text-gray-600 mt-1">Deskripsikan gaya baju yang Anda inginkan.</p>
+            </div>
+        </div>
+        
+        <div class="flex justify-center mt-4">
+            <button id="process-button" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-md">Proses</button>
+        </div>
+        
+        <div class="bg-white p-4 rounded-lg shadow-md mt-4">
+            <h2 class="text-xl font-semibold mb-2">Hasil</h2>
+            <div id="result-area" class="text-center">
+                <img id="result-image" src="" alt="Hasil Pengeditan" class="hidden">
+                <p id="result-placeholder" class="text-gray-600">Hasil pengeditan akan ditampilkan di sini.</p>
+            </div>
+        </div>
+        
+        <div class="flex justify-center mt-4 gap-4">
+            <button id="style-tips-button" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-md hidden">Saran Gaya</button>
+            <button id="color-palette-button" class="bg-purple-500 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded-md hidden">Palette Warna</button>
+        </div>
+        
+        <div id="style-tips-area" class="bg-white p-4 rounded-lg shadow-md mt-4 hidden">
+            <h2 class="text-xl font-semibold mb-2">Saran Gaya</h2>
+            <p id="style-tips-text" class="text-gray-600"></p>
+        </div>
+        
+        <div id="color-palette-area" class="bg-white p-4 rounded-lg shadow-md mt-4 hidden">
+            <h2 class="text-xl font-semibold mb-2">Palette Warna</h2>
+            <div id="color-palette-display" class="flex flex-wrap gap-2"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Vanilla JavaScript for handling user interactions and API calls
+        const imageUpload = document.getElementById('image-upload');
+        const stylePrompt = document.getElementById('style-prompt');
+        const processButton = document.getElementById('process-button');
+        const resultArea = document.getElementById('result-area');
+        const resultImage = document.getElementById('result-image');
+        const resultPlaceholder = document.getElementById('result-placeholder');
+        const styleTipsButton = document.getElementById('style-tips-button');
+        const colorPaletteButton = document.getElementById('color-palette-button');
+        const styleTipsArea = document.getElementById('style-tips-area');
+        const styleTipsText = document.getElementById('style-tips-text');
+        const colorPaletteArea = document.getElementById('color-palette-area');
+        const colorPaletteDisplay = document.getElementById('color-palette-display');
+
+        processButton.addEventListener('click', () => {
+            // Handle image upload and prompt processing
+            const file = imageUpload.files[0];
+            const prompt = stylePrompt.value;
+
+            if (file && prompt) {
+                // Resize image before sending to API
+                resizeImage(file, 800, 600, (resizedImage) => {
+                    // Call API Gemini 2.5 Flash for image editing
+                    // This part requires integration with the actual API
+                    // For now, we'll simulate the process
+                    simulateImageEditing(resizedImage, prompt, (editedImage) => {
+                        // Display edited image in result area
+                        resultImage.src = editedImage;
+                        resultImage.classList.remove('hidden');
+                        resultPlaceholder.classList.add('hidden');
+                        styleTipsButton.classList.remove('hidden');
+                        colorPaletteButton.classList.remove('hidden');
+                    });
+                });
+            } else {
+                alert('Silakan unggah foto dan tuliskan prompt gaya baju.');
+            }
+        });
+
+        styleTipsButton.addEventListener('click', () => {
+            // Analyze edited image and provide fashion tips in Indonesian
+            // This part requires analysis of the edited image
+            // For now, we'll provide some general tips
+            const tips = 'Cobalah padukan kemeja ini dengan celana chino berwarna krem untuk tampilan kasual yang chic.';
+            styleTipsText.textContent = tips;
+            styleTipsArea.classList.remove('hidden');
+        });
+
+        colorPaletteButton.addEventListener('click', () => {
+            // Extract dominant colors from new clothing
+            // This part requires color extraction from the new clothing
+            // For now, we'll display some sample colors
+            const colors = ['#FF0000', '#00FF00', '#0000FF'];
+            colorPaletteDisplay.innerHTML = '';
+            colors.forEach((color) => {
+                const colorBox = document.createElement('div');
+                colorBox.style.backgroundColor = color;
+                colorBox.className = 'w-10 h-10 rounded-md';
+                colorPaletteDisplay.appendChild(colorBox);
+            });
+            colorPaletteArea.classList.remove('hidden');
+        });
+
+        function resizeImage(file, maxWidth, maxHeight, callback) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > maxWidth) {
+                            height *= maxWidth / width;
+                            width = maxWidth;
+                        }
+                    } else {
+                        if (height > maxHeight) {
+                            width *= maxHeight / height;
+                            height = maxHeight;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+
+                    const ctx = canvas.getContext('2canvas');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    canvas.toBlob((blob) => {
+                        callback(blob);
+                    }, 'image/jpeg', 0.8);
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function simulateImageEditing(image, prompt, callback) {
+            // Simulate image editing process
+            // Replace this with actual API call
+            setTimeout(() => {
+                // For demonstration, we'll just use the original image
+                // In a real application, the edited image would be returned by the API
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    callback(event.target.result);
+                };
+                reader.readAsDataURL(image);
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
